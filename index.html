@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Recipe Vault - 귀여운 레시피 냉장고</title>
+    <!-- 귀여운 폰트 Jua 로드 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍱 레시피 냉장고</h1>
+            <p>Boss Cho님만의 명품 요리 기록과 추천 ✨</p>
+        </header>
+
+        <main>
+            <!-- 검색 섹션 -->
+            <section class="search-section panel">
+                <div class="boss-badge">👑 BOSS CHO</div>
+                <h2>🔍 내 냉장고 재료로 찾기</h2>
+                <div class="tag-input-container">
+                    <div id="search-tags" class="tags-container"></div>
+                    <input type="text" id="search-ingredient-input" placeholder="예: 김치, 돼지고기 (입력 후 엔터)">
+                </div>
+            </section>
+
+            <!-- 액션 버튼 -->
+            <section class="actions">
+                <button id="btn-add-recipe" class="primary-btn">➕ 새 레시피 등록</button>
+            </section>
+
+            <!-- 레시피 갤러리 -->
+            <section class="gallery-section">
+                <h2 class="section-title">🍳 저장된 요리들</h2>
+                <div id="recipe-grid" class="recipe-grid">
+                    <!-- 레시피 카드들이 여기에 동적으로 삽입됩니다. -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 레시피 추가 모달 창 -->
+    <div id="add-recipe-modal" class="modal">
+        <div class="modal-content panel">
+            <span class="close-btn">❌</span>
+            <h2>✨ 새 요리 등록하기</h2>
+            
+            <div class="form-group">
+                <label for="recipe-title">🍲 메뉴명</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="recipe-title" placeholder="예: 김치찌개, 파스타" style="flex: 1;">
+                    <button id="btn-search-recipe" class="secondary-btn" style="white-space: nowrap; padding: 0 15px;">🔍 검색</button>
+                </div>
+            </div>
+
+            <!-- 검색 결과 리스트 영역 삭제됨 -->
+
+            <!-- 레시피 미리보기 영역 -->
+            <div id="recipe-preview-section" class="hidden" style="margin-bottom: 20px;">
+                <label style="color: #22c55e;">📖 레시피 본문 미리보기 (글씨 클릭시 재료 추가)</label>
+                <div id="recipe-preview-content" class="panel" style="max-height: 250px; overflow-y: auto; background: #f0fdf4; border: 1px dashed #22c55e; padding: 15px; font-size: 0.95rem; line-height: 1.6;">
+                    <!-- 블로그 본문 텍스트가 여기에 들어감 -->
+                </div>
+                <div id="preview-loading" class="hidden" style="text-align: center; padding: 10px;">블로그 내용을 가져오는 중... ⏳</div>
+            </div>
+
+            <div class="form-group url-fetch-group">
+                <label for="recipe-url">🔗 레시피 링크 (URL)</label>
+                <input type="url" id="recipe-url" placeholder="유튜브나 블로그 링크를 붙여넣으세요">
+                <button id="btn-fetch-url" class="magic-btn">✨ 재료 & 사진 마법으로 불러오기</button>
+                <small class="helper-text">링크를 넣고 마법봉 버튼을 누르면 재료와 사진을 쏙 뽑아옵니다!</small>
+            </div>
+
+            <div class="form-group">
+                <label for="recipe-image">📸 요리 사진 (자동 완성 또는 붙여넣기)</label>
+                <input type="text" id="recipe-image" placeholder="이미지 주소 입력 또는 화면 캡쳐 후 창 아무데서나 Ctrl+V">
+                <div id="image-preview-container" class="hidden">
+                    <img id="image-preview" src="" alt="미리보기">
+                </div>
+                <small class="helper-text">예쁜 요리 사진을 캡쳐(Win+Shift+S)한 뒤, <b>Ctrl+V</b>를 누르면 사진이 등록됩니다!</small>
+            </div>
+
+            <div class="form-group">
+                <label>🛒 추출된 필요한 재료 확인</label>
+                <div class="tag-input-container">
+                    <div id="ingredient-tags" class="tags-container"></div>
+                    <input type="text" id="ingredient-input" placeholder="직접 추가하려면 입력 후 엔터">
+                </div>
+                <button type="button" id="btn-paste-ocr" class="secondary-btn" style="margin-top: 10px; font-size: 0.9rem; width: 100%; padding: 0.5rem; background: #fff3cd; border: 2px dashed #f59e0b; color: #b45309;">
+                    📋 재료가 적힌 부분을 캡쳐하고 여기를 클릭하세요! (인공지능 추출)
+                </button>
+                <div id="ocr-loading" class="hidden" style="margin-top: 10px; font-size: 0.9rem; color: #f97316; font-weight: bold;">
+                    <span class="spinner">🔍</span> 사진 속 글씨를 열심히 읽고 있어요... (약 3~5초 소요)
+                </div>
+                <small class="helper-text">마법으로 불러온 재료 중 틀린게 있다면 x를 눌러 지울 수 있어요.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="recipe-notes">📝 요리 메모 (자동 완성됨)</label>
+                <textarea id="recipe-notes" rows="3" placeholder="레시피의 팁이나 주의사항을 적어주세요."></textarea>
+            </div>
+
+            <button id="btn-save-recipe" class="primary-btn full-width">저장하기 💾</button>
+        </div>
+    </div>
+
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
